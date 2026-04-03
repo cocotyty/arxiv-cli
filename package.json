@@ -20,7 +20,7 @@
     "cli",
     "katex",
     "turndown",
-    "playwright",
+    "cheerio",
     "academic",
     "research"
   ],
@@ -35,10 +35,11 @@
   },
   "homepage": "https://github.com/cocotyty/arxiv-cli#readme",
   "dependencies": {
+    "cheerio": "^1.2.0",
     "commander": "^12.0.0",
+    "https-proxy-agent": "^9.0.0",
     "marked": "^17.0.5",
     "node-fetch": "^2.7.0",
-    "playwright": "^1.59.0",
     "turndown": "^7.2.2"
   },
   "engines": {

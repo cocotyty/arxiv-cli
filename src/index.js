@@ -15,7 +15,7 @@ program
 
 program
   .command("search")
-  .description("Search arXiv papers (API first, Playwright fallback)")
+  .description("Search arXiv papers (API with web scrape fallback)")
   .argument("<query>", "Search keywords")
   .option("-n, --limit <number>", "Max results", "10")
   .option("-f, --format <fmt>", "Output format: json, table, md", "table")
@@ -35,6 +35,7 @@ program
   .argument("<id>", "arXiv paper ID, e.g. 1706.03762 or full URL")
   .option("-o, --output <file>", "Save Markdown to file")
   .option("--no-images", "Skip downloading images (use remote URLs instead)")
+  .option("--cache", "Use cached HTML (faster, for testing)")
   .option("--validate", "Validate output integrity")
   .option("--html <file>", "Generate KaTeX-rendered HTML preview")
   .action(async (id, opts) => {
@@ -43,6 +44,7 @@ program
       const md = await fetchPaper(paperId, {
         downloadImages: opts.images,
         outputDir: opts.output ? path.dirname(opts.output) : null,
+        useCache: opts.cache || false,
       });
 
       if (opts.output) {

@@ -2,7 +2,7 @@
 
 Fetch arXiv papers as clean Markdown with LaTeX math, images, and tables.
 
-Powered by [Playwright](https://playwright.dev/) headless browser and [turndown](https://github.com/mixmark-io/turndown) HTML-to-Markdown conversion.
+Powered by [cheerio](https://github.com/cheeriojs/cheerio) server-side HTML parsing and [turndown](https://github.com/mixmark-io/turndown) HTML-to-Markdown conversion.
 
 ## Features
 
@@ -12,13 +12,18 @@ Powered by [Playwright](https://playwright.dev/) headless browser and [turndown]
 - **Citations** — Cleaned from `[1](url)` to `[1]`, collapsed multi-citations
 - **HTML Preview** — Generate standalone HTML with [KaTeX](https://katex.org/) rendering
 - **Validation** — Verify math, images, tables survive the conversion pipeline
+- **No Browser Required** — Pure server-side HTML parsing, no Puppeteer/Playwright
 
 ## Install
 
 ```bash
+# Clone and install
 git clone https://github.com/cocotyty/arxiv-cli.git
 cd arxiv-cli
 npm install
+
+# Or use directly with npx (after publishing to npm)
+npx arxiv-cli fetch 2602.15763v2 -o paper.md
 ```
 
 ## Usage
@@ -41,6 +46,9 @@ node src/index.js fetch 2602.15763v2 -o paper.md --validate
 # Use remote image URLs instead of downloading
 node src/index.js fetch 2602.15763v2 -o paper.md --no-images
 
+# Use cached HTML (faster for repeated fetches)
+node src/index.js fetch 2602.15763v2 -o paper.md --cache
+
 # Accepts full arxiv URLs too
 node src/index.js fetch https://arxiv.org/abs/2602.15763v2 -o paper.md
 ```
@@ -61,20 +69,20 @@ node src/index.js search "graph neural network" -f md
 
 ## How It Works
 
-1. **Playwright** loads the arXiv HTML version (`https://arxiv.org/html/<ID>`)
-2. **Browser-side preprocessing** replaces MathML `<math>` elements with text markers before turndown sees them (turndown can't handle MathML natively)
+1. Fetch the arXiv HTML version (`https://arxiv.org/html/<ID>`) via HTTP
+2. **cheerio** parses the HTML server-side and replaces MathML `<math>` elements with text keys stored in a lookup table
 3. **turndown** converts the cleaned HTML to Markdown
-4. **Post-processing** restores math delimiters, fixes turndown escaping (doubled backslashes, escaped underscores), cleans citations, and resolves image URLs
+4. **Post-processing** restores math from the lookup table as `$...$` / `$$...$$` delimiters, cleans citations, resolves image URLs
 5. Optional **HTML preview** uses KaTeX auto-render for beautiful math display
 
-### Why the math marker approach?
+### Why the math key approach?
 
-arXiv HTML stores LaTeX in `<math alttext="...">` MathML elements. Turndown's custom rules for `<math>` are unreliable — it may escape, mangle, or drop content. By replacing math with plain text markers *in the browser* before turndown runs, the LaTeX survives untouched. Post-processing then converts markers to `$...$` / `$$...$$` delimiters and undoes turndown's escaping.
+arXiv HTML stores LaTeX in `<math alttext="...">` MathML elements. Turndown's custom rules for `<math>` are unreliable — it may escape, mangle, or drop content. By replacing math with short alphanumeric keys before turndown runs, the LaTeX survives untouched in a lookup table. Post-processing then converts keys to `$...$` / `$$...$$` delimiters.
 
 ## Requirements
 
 - Node.js >= 16
-- Playwright browser (auto-installed with `npm install`)
+- No browser binary needed
 
 ## Disclaimer
 
