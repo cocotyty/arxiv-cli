@@ -1,0 +1,47 @@
+{
+  "name": "arxiv-cli",
+  "version": "1.0.0",
+  "description": "Fetch arXiv papers as Markdown with LaTeX math, images & tables",
+  "main": "src/index.js",
+  "bin": {
+    "arxiv-cli": "./src/index.js"
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "arxiv",
+    "paper",
+    "markdown",
+    "latex",
+    "cli",
+    "katex",
+    "turndown",
+    "playwright",
+    "academic",
+    "research"
+  ],
+  "author": "cocotyty <cocotyty@sina.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cocotyty/arxiv-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cocotyty/arxiv-cli/issues"
+  },
+  "homepage": "https://github.com/cocotyty/arxiv-cli#readme",
+  "dependencies": {
+    "commander": "^12.0.0",
+    "marked": "^17.0.5",
+    "node-fetch": "^2.7.0",
+    "playwright": "^1.59.0",
+    "turndown": "^7.2.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
